@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>🌍 לומד שפות</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Rubik',sans-serif;background:#07080f;color:#fff;min-height:100vh;}
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* HOME */
+#homeScreen{
+  background:radial-gradient(ellipse at top,#1a0a3a,#07080f 60%);
+  align-items:center;padding:20px 14px 24px;
+}
+.app-logo{font-size:3rem;margin-bottom:4px;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.app-title{font-size:1.9rem;font-weight:900;background:linear-gradient(90deg,#FFD700,#FF6B00,#FF00AA,#AA00FF,#0088FF,#00FFAA,#FFD700);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:flow 4s linear infinite;margin-bottom:4px;text-align:center;}
+@keyframes flow{to{background-position:300% center;}}
+.app-sub{color:#667;font-size:0.78rem;margin-bottom:18px;}
+.stats-row{display:flex;gap:8px;width:100%;max-width:420px;margin-bottom:16px;}
+.stat-box{flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:8px;text-align:center;}
+.stat-val{font-size:1.2rem;font-weight:900;color:#FFD700;}
+.stat-lbl{font-size:0.6rem;color:#667;margin-top:1px;}
+.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:420px;}
+.lang-card{background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.08);border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer;transition:all 0.18s;position:relative;overflow:hidden;}
+.lang-card:active{transform:scale(0.96);}
+.lang-card .lc-glow{position:absolute;inset:0;opacity:0;transition:opacity 0.2s;border-radius:14px;}
+.lang-card:hover .lc-glow,.lang-card:active .lc-glow{opacity:1;}
+.lang-card .flag{font-size:2rem;margin-bottom:5px;}
+.lang-card h3{font-size:0.8rem;font-weight:700;margin-bottom:2px;}
+.lang-card p{font-size:0.6rem;color:#667;}
+.lang-card .prog-bar{background:rgba(255,255,255,0.07);border-radius:3px;height:4px;margin-top:7px;overflow:hidden;}
+.lang-card .prog-fill{height:100%;border-radius:3px;transition:width 0.5s;}
+
+/* LANG SCREEN */
+#langScreen{background:radial-gradient(ellipse at top,#1a0a3a,#07080f 60%);padding:14px;}
+.back-btn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#aac;padding:7px 14px;border-radius:8px;cursor:pointer;font-family:'Rubik',sans-serif;margin-bottom:14px;font-size:0.8rem;display:inline-flex;align-items:center;gap:5px;}
+.lang-banner{display:flex;align-items:center;gap:14px;margin-bottom:16px;background:rgba(255,255,255,0.04);border-radius:16px;padding:14px;}
+.lang-banner .big-flag{font-size:3rem;}
+.lang-banner h2{font-size:1.2rem;font-weight:900;}
+.lang-banner p{font-size:0.72rem;color:#aac;}
+.lang-banner .xp-badge{background:rgba(255,210,0,0.15);border:1px solid rgba(255,210,0,0.3);border-radius:20px;padding:3px 10px;font-size:0.68rem;color:#FFD700;margin-top:4px;display:inline-block;}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mode-card{border-radius:16px;padding:16px 12px;text-align:center;cursor:pointer;transition:all 0.15s;position:relative;overflow:hidden;border:1.5px solid;}
+.mode-card:active{transform:scale(0.97);}
+.mode-card .mode-icon{font-size:2.2rem;margin-bottom:7px;}
+.mode-card h4{font-size:0.85rem;font-weight:700;margin-bottom:3px;}
+.mode-card p{font-size:0.63rem;color:#aac;}
+.mode-flash{background:rgba(255,210,0,0.06);border-color:rgba(255,210,0,0.25);}
+.mode-quiz{background:rgba(0,200,100,0.06);border-color:rgba(0,200,100,0.25);}
+.mode-words{background:rgba(0,100,255,0.06);border-color:rgba(0,100,255,0.25);}
+.mode-chat{background:rgba(255,0,150,0.06);border-color:rgba(255,0,150,0.25);}
+
+/* FLASHCARDS */
+#flashScreen{background:radial-gradient(ellipse at top,#1a0a3a,#07080f 60%);align-items:center;padding:14px;}
+.flash-top{width:100%;max-width:400px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.progress-bar{width:100%;max-width:400px;background:rgba(255,255,255,0.07);border-radius:6px;height:7px;margin-bottom:14px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:6px;transition:width 0.4s;}
+.flash-card{width:100%;max-width:400px;border-radius:24px;padding:30px 20px;text-align:center;margin-bottom:14px;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,0.1);}
+.flash-card-bg{position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02));pointer-events:none;}
+.flash-foreign{font-size:2.4rem;font-weight:900;margin-bottom:8px;line-height:1.2;}
+.flash-heb{font-size:1.1rem;color:#aac;display:none;margin-bottom:6px;}
+.flash-heb.show{display:block;}
+.flash-example{font-size:0.72rem;color:#556;display:none;font-style:italic;}
+.flash-example.show{display:block;}
+.flash-hint{font-size:0.7rem;color:#445;margin-top:12px;}
+.speak-btn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:20px;color:#aac;padding:6px 14px;font-size:0.75rem;cursor:pointer;margin-top:10px;display:flex;align-items:center;gap:5px;}
+.flash-actions{display:flex;gap:8px;width:100%;max-width:400px;margin-bottom:8px;}
+.flash-actions button{flex:1;padding:13px;border:none;border-radius:14px;font-family:'Rubik',sans-serif;font-size:0.88rem;font-weight:700;cursor:pointer;}
+.btn-no{background:linear-gradient(135deg,#7f1d1d,#991b1b);color:#fff;}
+.btn-yes{background:linear-gradient(135deg,#14532d,#166534);color:#fff;}
+.btn-flip{width:100%;max-width:400px;padding:12px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:12px;color:#fff;font-family:'Rubik',sans-serif;font-size:0.85rem;cursor:pointer;margin-bottom:8px;}
+
+/* QUIZ */
+#quizScreen{background:radial-gradient(ellipse at top,#1a0a3a,#07080f 60%);align-items:center;padding:14px;}
+.quiz-top{width:100%;max-width:400px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.quiz-question{width:100%;max-width:400px;border-radius:20px;padding:22px 18px;text-align:center;margin-bottom:14px;border:2px solid rgba(255,255,255,0.1);background:linear-gradient(135deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02));}
+.quiz-qlang{font-size:0.7rem;color:#667;margin-bottom:8px;}
+.quiz-word{font-size:2rem;font-weight:900;}
+.quiz-speak{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:20px;color:#aac;padding:5px 12px;font-size:0.72rem;cursor:pointer;margin-top:10px;display:inline-flex;align-items:center;gap:4px;}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:400px;}
+.quiz-opt{background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.1);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;font-size:0.88rem;font-weight:700;transition:all 0.2s;}
+.quiz-opt.correct{background:rgba(0,200,80,0.2);border-color:#00cc55;color:#00ff88;}
+.quiz-opt.wrong{background:rgba(200,0,0,0.2);border-color:#cc3300;color:#ff6666;}
+
+/* WORDS */
+#wordsScreen{background:radial-gradient(ellipse at top,#1a0a3a,#07080f 60%);padding:14px;overflow-y:auto;}
+.cats-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.cat-btn{padding:5px 12px;border-radius:16px;font-size:0.72rem;font-weight:700;border:1.5px solid;cursor:pointer;}
+.cat-btn.active{background:rgba(255,210,0,0.15);border-color:#FFD700;color:#FFD700;}
+.cat-btn:not(.active){background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.12);color:#667;}
+.words-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.word-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px;position:relative;}
+.word-foreign{font-size:1rem;font-weight:700;margin-bottom:3px;}
+.word-heb{font-size:0.75rem;color:#aac;margin-bottom:4px;}
+.word-example{font-size:0.62rem;color:#556;font-style:italic;}
+.word-speak{position:absolute;top:8px;left:8px;font-size:1rem;cursor:pointer;opacity:0.6;}
+
+/* CHAT */
+#chatScreen{background:radial-gradient(ellipse at top,#1a0a3a,#07080f 60%);display:flex;flex-direction:column;padding:14px;}
+.chat-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;max-height:52vh;}
+.chat-msg{max-width:82%;padding:10px 13px;border-radius:14px;font-size:0.83rem;line-height:1.5;}
+.chat-msg.bot{background:rgba(0,60,180,0.2);border:1px solid rgba(0,100,255,0.25);align-self:flex-start;border-radius:4px 14px 14px 14px;}
+.chat-msg.user{background:rgba(0,150,80,0.2);border:1px solid rgba(0,200,100,0.25);align-self:flex-end;border-radius:14px 4px 14px 14px;}
+.chat-trans{font-size:0.68rem;color:#aac;margin-top:4px;}
+.chat-speak-row{margin-top:5px;}
+.suggestions{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
+.sug{background:rgba(0,60,180,0.15);border:1px solid rgba(0,100,255,0.25);border-radius:14px;padding:4px 10px;font-size:0.68rem;color:#aac;cursor:pointer;}
+.chat-row{display:flex;gap:7px;}
+.chat-input{flex:1;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px;color:#fff;font-family:'Rubik',sans-serif;font-size:0.85rem;}
+.chat-send{background:linear-gradient(135deg,#003d99,#0055cc);border:none;border-radius:10px;color:#fff;padding:10px 14px;cursor:pointer;font-size:1rem;}
+
+/* RESULT */
+#resultScreen{background:radial-gradient(ellipse at top,#001a0a,#07080f);align-items:center;justify-content:center;text-align:center;padding:24px;}
+.result-emoji{font-size:4rem;margin-bottom:10px;animation:bounce 0.5s ease infinite alternate;}
+@keyframes bounce{from{transform:scale(1);}to{transform:scale(1.1);}}
+.result-title{font-size:1.8rem;font-weight:900;margin-bottom:6px;}
+.result-score{font-size:3rem;font-weight:900;color:#FFD700;text-shadow:0 0 24px rgba(255,210,0,0.5);margin-bottom:8px;}
+.result-text{color:#aac;margin-bottom:20px;font-size:0.88rem;}
+.result-btns{display:flex;flex-direction:column;gap:8px;width:100%;max-width:280px;}
+.rbtn{padding:13px;border:none;border-radius:12px;font-family:'Rubik',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;}
+
+/* Toast */
+#toast{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.92);border:1.5px solid #FFD700;color:#FFD700;padding:7px 18px;border-radius:18px;font-size:0.78rem;font-weight:700;z-index:200;opacity:0;transition:opacity 0.3s;white-space:nowrap;pointer-events:none;}
+#toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="screen active" id="homeScreen">
+  <div class="app-logo">🌍</div>
+  <div class="app-title">לומד שפות</div>
+  <div class="app-sub">בחר שפה והתחל ללמוד!</div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-val" id="sWords">0</div><div class="stat-lbl">מילים</div></div>
+    <div class="stat-box"><div class="stat-val" id="sStreak">0🔥</div><div class="stat-lbl">ימים</div></div>
+    <div class="stat-box"><div class="stat-val" id="sXP">0⭐</div><div class="stat-lbl">XP</div></div>
+  </div>
+  <div class="lang-grid" id="langGrid"></div>
+</div>
+
+<!-- LANG -->
+<div class="screen" id="langScreen">
+  <button class="back-btn" onclick="showScreen('homeScreen')">← חזור</button>
+  <div class="lang-banner">
+    <div class="big-flag" id="lFlag">🇬🇧</div>
+    <div>
+      <h2 id="lName">אנגלית</h2>
+      <p id="lSub">English</p>
+      <div class="xp-badge" id="lXP">0 XP</div>
+    </div>
+  </div>
+  <div class="mode-grid">
+    <div class="mode-card mode-flash" onclick="startFlash()"><div class="mode-icon">🃏</div><h4>כרטיסיות</h4><p>למד מילים עם הגייה</p></div>
+    <div class="mode-card mode-quiz" onclick="startQuiz()"><div class="mode-icon">❓</div><h4>חידון</h4><p>בחן את עצמך</p></div>
+    <div class="mode-card mode-words" onclick="startWords()"><div class="mode-icon">📚</div><h4>מילון</h4><p>כל המילים</p></div>
+    <div class="mode-card mode-chat" onclick="startChat()"><div class="mode-icon">💬</div><h4>שיחה</h4><p>תרגל שיחה</p></div>
+  </div>
+</div>
+
+<!-- FLASHCARDS -->
+<div class="screen" id="flashScreen">
+  <div class="flash-top">
+    <h3 id="fLang" style="color:#FFD700;font-size:0.95rem;">🃏 כרטיסיות</h3>
+    <span id="fCounter" style="font-size:0.78rem;color:#667;">1/20</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="fProgress" style="background:#FFD700;width:5%;"></div></div>
+  <div class="flash-card" onclick="flipCard()" id="fCard">
+    <div class="flash-card-bg"></div>
+    <div class="flash-foreign" id="fWord">Hello</div>
+    <div class="flash-heb" id="fHeb">שלום</div>
+    <div class="flash-example" id="fEx">Hello, how are you?</div>
+    <div class="flash-hint" id="fHint">לחץ לראות תרגום 👆</div>
+  </div>
+  <div style="display:flex;gap:8px;width:100%;max-width:400px;margin-bottom:8px;">
+    <button class="speak-btn" style="flex:1;justify-content:center;" onclick="speakWord('foreign')">🔊 שמע בשפה</button>
+    <button class="speak-btn" style="flex:1;justify-content:center;" onclick="speakWord('hebrew')">🔊 שמע בעברית</button>
+  </div>
+  <button class="btn-flip" onclick="flipCard()">🔄 הפוך</button>
+  <div class="flash-actions">
+    <button class="btn-no" onclick="nextCard(false)">❌ לא ידעתי</button>
+    <button class="btn-yes" onclick="nextCard(true)">✅ ידעתי!</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="quizScreen">
+  <div class="quiz-top">
+    <h3 id="qLang" style="color:#FFD700;font-size:0.95rem;">❓ חידון</h3>
+    <span id="qCounter" style="font-size:0.78rem;color:#667;">1/10</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="qProgress" style="background:#00cc55;width:10%;"></div></div>
+  <div class="quiz-question">
+    <div class="quiz-qlang" id="qLangLabel">מה הפירוש של:</div>
+    <div class="quiz-word" id="qWord">Hello</div>
+    <button class="quiz-speak" onclick="speakCurrent()">🔊 שמע הגייה</button>
+  </div>
+  <div class="quiz-opts" id="qOpts"></div>
+</div>
+
+<!-- WORDS -->
+<div class="screen" id="wordsScreen">
+  <button class="back-btn" onclick="showScreen('langScreen')">← חזור</button>
+  <h3 id="wTitle" style="color:#FFD700;margin-bottom:10px;">📚 מילון</h3>
+  <div class="cats-row" id="wCats"></div>
+  <div class="words-grid" id="wGrid"></div>
+</div>
+
+<!-- CHAT -->
+<div class="screen" id="chatScreen">
+  <button class="back-btn" onclick="showScreen('langScreen')">← חזור</button>
+  <h3 id="chatTitle" style="color:#FFD700;margin-bottom:8px;">💬 שיחה</h3>
+  <div class="suggestions" id="chatSugs"></div>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="chat-row">
+    <input class="chat-input" id="chatIn" placeholder="כתוב מילה או משפט..." onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button class="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="resultScreen">
+  <div class="result-emoji" id="rEmoji">🎉</div>
+  <div class="result-title" id="rTitle">מצוין!</div>
+  <div class="result-score" id="rScore">8/10</div>
+  <div class="result-text" id="rText">כל הכבוד!</div>
+  <div class="result-btns">
+    <button class="rbtn" style="background:linear-gradient(135deg,#FFD700,#FF8C00);color:#000;" onclick="retryMode()">🔄 שוב</button>
+    <button class="rbtn" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#fff;" onclick="showScreen('langScreen')">← חזור</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===== SPEECH =====
+function speak(text, lang) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  u.rate = 0.85;
+  window.speechSynthesis.speak(u);
+}
+
+const LANG_CODES = {en:'en-US',ar:'ar-SA',es:'es-ES',fr:'fr-FR',de:'de-DE',it:'it-IT',ru:'ru-RU',ja:'ja-JP',zh:'zh-CN',pt:'pt-BR',ko:'ko-KR',tr:'tr-TR'};
+
+// ===== LANGUAGES =====
+const LANGS = {
+  en:{name:'אנגלית',   flag:'🇬🇧',sub:'English',   color:'#0088ff'},
+  ar:{name:'ערבית',    flag:'🇸🇦',sub:'العربية',    color:'#00cc44'},
+  es:{name:'ספרדית',   flag:'🇪🇸',sub:'Español',   color:'#ff8800'},
+  fr:{name:'צרפתית',   flag:'🇫🇷',sub:'Français',  color:'#ff0066'},
+  de:{name:'גרמנית',   flag:'🇩🇪',sub:'Deutsch',   color:'#ffcc00'},
+  it:{name:'איטלקית',  flag:'🇮🇹',sub:'Italiano',  color:'#009246'},
+  ru:{name:'רוסית',    flag:'🇷🇺',sub:'Русский',   color:'#d52b1e'},
+  ja:{name:'יפנית',    flag:'🇯🇵',sub:'日本語',      color:'#ff6b6b'},
+  zh:{name:'סינית',    flag:'🇨🇳',sub:'中文',        color:'#de2910'},
+  pt:{name:'פורטוגזית',flag:'🇧🇷',sub:'Português', color:'#009c3b'},
+  ko:{name:'קוריאנית', flag:'🇰🇷',sub:'한국어',      color:'#003478'},
+  tr:{name:'טורקית',   flag:'🇹🇷',sub:'Türkçe',    color:'#e30a17'},
+};
+
+const WORDS = {
+  en:{
+    ברכות:[{w:'Hello',t:'שלום',e:'Hello, how are you?'},{w:'Goodbye',t:'להתראות',e:'Goodbye, see you soon!'},{w:'Thank you',t:'תודה',e:'Thank you very much!'},{w:'Please',t:'בבקשה',e:'Please help me.'},{w:'Sorry',t:'סליחה',e:'Sorry for the mistake.'},{w:'Yes',t:'כן',e:'Yes, I agree.'},{w:'No',t:'לא',e:'No, thank you.'},{w:'Good morning',t:'בוקר טוב',e:'Good morning everyone!'},{w:'Good night',t:'לילה טוב',e:'Good night, sleep well.'},{w:'How are you?',t:'מה שלומך?',e:'How are you today?'}],
+    מספרים:[{w:'One',t:'אחד'},{w:'Two',t:'שניים'},{w:'Three',t:'שלוש'},{w:'Four',t:'ארבע'},{w:'Five',t:'חמש'},{w:'Six',t:'שש'},{w:'Seven',t:'שבע'},{w:'Eight',t:'שמונה'},{w:'Nine',t:'תשע'},{w:'Ten',t:'עשר'}],
+    צבעים:[{w:'Red',t:'אדום'},{w:'Blue',t:'כחול'},{w:'Green',t:'ירוק'},{w:'Yellow',t:'צהוב'},{w:'Black',t:'שחור'},{w:'White',t:'לבן'},{w:'Orange',t:'כתום'},{w:'Purple',t:'סגול'},{w:'Pink',t:'ורוד'},{w:'Brown',t:'חום'}],
+    אוכל:[{w:'Water',t:'מים'},{w:'Bread',t:'לחם'},{w:'Apple',t:'תפוח'},{w:'Milk',t:'חלב'},{w:'Pizza',t:'פיצה'},{w:'Rice',t:'אורז'},{w:'Chicken',t:'עוף'},{w:'Cake',t:'עוגה'},{w:'Coffee',t:'קפה'},{w:'Tea',t:'תה'}],
+    חיות:[{w:'Dog',t:'כלב'},{w:'Cat',t:'חתול'},{w:'Bird',t:'ציפור'},{w:'Fish',t:'דג'},{w:'Lion',t:'אריה'},{w:'Elephant',t:'פיל'},{w:'Horse',t:'סוס'},{w:'Rabbit',t:'ארנב'},{w:'Snake',t:'נחש'},{w:'Monkey',t:'קוף'}],
+  },
+  ar:{
+    ברכות:[{w:'مرحبا',t:'שלום',e:'مرحبا، كيف حالك؟'},{w:'وداعاً',t:'להתראות'},{w:'شكراً',t:'תודה'},{w:'من فضلك',t:'בבקשה'},{w:'آسف',t:'סליחה'},{w:'نعم',t:'כן'},{w:'لا',t:'לא'},{w:'صباح الخير',t:'בוקר טוב'},{w:'مساء الخير',t:'ערב טוב'},{w:'كيف حالك؟',t:'מה שלומך?'}],
+    מספרים:[{w:'واحد',t:'אחד'},{w:'اثنان',t:'שניים'},{w:'ثلاثة',t:'שלוש'},{w:'أربعة',t:'ארבע'},{w:'خمسة',t:'חמש'},{w:'ستة',t:'שש'},{w:'سبعة',t:'שבע'},{w:'ثمانية',t:'שמונה'},{w:'تسعة',t:'תשע'},{w:'عشرة',t:'עשר'}],
+    צבעים:[{w:'أحمر',t:'אדום'},{w:'أزرق',t:'כחול'},{w:'أخضر',t:'ירוק'},{w:'أصفر',t:'צהוב'},{w:'أسود',t:'שחור'},{w:'أبيض',t:'לבן'},{w:'برتقالي',t:'כתום'},{w:'بنفسجي',t:'סגול'},{w:'وردي',t:'ורוד'},{w:'بني',t:'חום'}],
+    אוכל:[{w:'ماء',t:'מים'},{w:'خبز',t:'לחם'},{w:'تفاحة',t:'תפוח'},{w:'حليب',t:'חלב'},{w:'أرز',t:'אורז'},{w:'دجاج',t:'עוף'},{w:'كعكة',t:'עוגה'},{w:'قهوة',t:'קפה'},{w:'شاي',t:'תה'},{w:'سمك',t:'דג'}],
+  },
+  es:{
+    ברכות:[{w:'Hola',t:'שלום'},{w:'Adiós',t:'להתראות'},{w:'Gracias',t:'תודה'},{w:'Por favor',t:'בבקשה'},{w:'Lo siento',t:'סליחה'},{w:'Sí',t:'כן'},{w:'No',t:'לא'},{w:'Buenos días',t:'בוקר טוב'},{w:'Buenas noches',t:'לילה טוב'},{w:'¿Cómo estás?',t:'מה שלומך?'}],
+    מספרים:[{w:'Uno',t:'אחד'},{w:'Dos',t:'שניים'},{w:'Tres',t:'שלוש'},{w:'Cuatro',t:'ארבע'},{w:'Cinco',t:'חמש'},{w:'Seis',t:'שש'},{w:'Siete',t:'שבע'},{w:'Ocho',t:'שמונה'},{w:'Nueve',t:'תשע'},{w:'Diez',t:'עשר'}],
+    צבעים:[{w:'Rojo',t:'אדום'},{w:'Azul',t:'כחול'},{w:'Verde',t:'ירוק'},{w:'Amarillo',t:'צהוב'},{w:'Negro',t:'שחור'},{w:'Blanco',t:'לבן'},{w:'Naranja',t:'כתום'},{w:'Morado',t:'סגול'},{w:'Rosa',t:'ורוד'},{w:'Marrón',t:'חום'}],
+    אוכל:[{w:'Agua',t:'מים'},{w:'Pan',t:'לחם'},{w:'Manzana',t:'תפוח'},{w:'Leche',t:'חלב'},{w:'Pizza',t:'פיצה'},{w:'Arroz',t:'אורז'},{w:'Pollo',t:'עוף'},{w:'Pastel',t:'עוגה'},{w:'Café',t:'קפה'},{w:'Té',t:'תה'}],
+  },
+  fr:{
+    ברכות:[{w:'Bonjour',t:'שלום / בוקר טוב'},{w:'Au revoir',t:'להתראות'},{w:'Merci',t:'תודה'},{w:"S'il vous plaît",t:'בבקשה'},{w:'Pardon',t:'סליחה'},{w:'Oui',t:'כן'},{w:'Non',t:'לא'},{w:'Bonsoir',t:'ערב טוב'},{w:'Bonne nuit',t:'לילה טוב'},{w:'Comment allez-vous?',t:'מה שלומך?'}],
+    מספרים:[{w:'Un',t:'אחד'},{w:'Deux',t:'שניים'},{w:'Trois',t:'שלוש'},{w:'Quatre',t:'ארבע'},{w:'Cinq',t:'חמש'},{w:'Six',t:'שש'},{w:'Sept',t:'שבע'},{w:'Huit',t:'שמונה'},{w:'Neuf',t:'תשע'},{w:'Dix',t:'עשר'}],
+    צבעים:[{w:'Rouge',t:'אדום'},{w:'Bleu',t:'כחול'},{w:'Vert',t:'ירוק'},{w:'Jaune',t:'צהוב'},{w:'Noir',t:'שחור'},{w:'Blanc',t:'לבן'},{w:'Orange',t:'כתום'},{w:'Violet',t:'סגול'},{w:'Rose',t:'ורוד'},{w:'Marron',t:'חום'}],
+    אוכל:[{w:'Eau',t:'מים'},{w:'Pain',t:'לחם'},{w:'Pomme',t:'תפוח'},{w:'Lait',t:'חלב'},{w:'Pizza',t:'פיצה'},{w:'Riz',t:'אורז'},{w:'Poulet',t:'עוף'},{w:"Gâteau",t:'עוגה'},{w:'Café',t:'קפה'},{w:'Thé',t:'תה'}],
+  },
+  de:{
+    ברכות:[{w:'Hallo',t:'שלום'},{w:'Auf Wiedersehen',t:'להתראות'},{w:'Danke',t:'תודה'},{w:'Bitte',t:'בבקשה'},{w:'Entschuldigung',t:'סליחה'},{w:'Ja',t:'כן'},{w:'Nein',t:'לא'},{w:'Guten Morgen',t:'בוקר טוב'},{w:'Gute Nacht',t:'לילה טוב'},{w:'Wie geht es dir?',t:'מה שלומך?'}],
+    מספרים:[{w:'Eins',t:'אחד'},{w:'Zwei',t:'שניים'},{w:'Drei',t:'שלוש'},{w:'Vier',t:'ארבע'},{w:'Fünf',t:'חמש'},{w:'Sechs',t:'שש'},{w:'Sieben',t:'שבע'},{w:'Acht',t:'שמונה'},{w:'Neun',t:'תשע'},{w:'Zehn',t:'עשר'}],
+    צבעים:[{w:'Rot',t:'אדום'},{w:'Blau',t:'כחול'},{w:'Grün',t:'ירוק'},{w:'Gelb',t:'צהוב'},{w:'Schwarz',t:'שחור'},{w:'Weiß',t:'לבן'},{w:'Orange',t:'כתום'},{w:'Lila',t:'סגול'},{w:'Rosa',t:'ורוד'},{w:'Braun',t:'חום'}],
+    אוכל:[{w:'Wasser',t:'מים'},{w:'Brot',t:'לחם'},{w:'Apfel',t:'תפוח'},{w:'Milch',t:'חלב'},{w:'Pizza',t:'פיצה'},{w:'Reis',t:'אורז'},{w:'Hähnchen',t:'עוף'},{w:'Kuchen',t:'עוגה'},{w:'Kaffee',t:'קפה'},{w:'Tee',t:'תה'}],
+  },
+  it:{
+    ברכות:[{w:'Ciao',t:'שלום'},{w:'Arrivederci',t:'להתראות'},{w:'Grazie',t:'תודה'},{w:'Per favore',t:'בבקשה'},{w:'Scusa',t:'סליחה'},{w:'Sì',t:'כן'},{w:'No',t:'לא'},{w:'Buongiorno',t:'בוקר טוב'},{w:'Buonanotte',t:'לילה טוב'},{w:'Come stai?',t:'מה שלומך?'}],
+    מספרים:[{w:'Uno',t:'אחד'},{w:'Due',t:'שניים'},{w:'Tre',t:'שלוש'},{w:'Quattro',t:'ארבע'},{w:'Cinque',t:'חמש'},{w:'Sei',t:'שש'},{w:'Sette',t:'שבע'},{w:'Otto',t:'שמונה'},{w:'Nove',t:'תשע'},{w:'Dieci',t:'עשר'}],
+    צבעים:[{w:'Rosso',t:'אדום'},{w:'Blu',t:'כחול'},{w:'Verde',t:'ירוק'},{w:'Giallo',t:'צהוב'},{w:'Nero',t:'שחור'},{w:'Bianco',t:'לבן'},{w:'Arancione',t:'כתום'},{w:'Viola',t:'סגול'},{w:'Rosa',t:'ורוד'},{w:'Marrone',t:'חום'}],
+    אוכל:[{w:'Acqua',t:'מים'},{w:'Pane',t:'לחם'},{w:'Mela',t:'תפוח'},{w:'Latte',t:'חלב'},{w:'Pizza',t:'פיצה'},{w:'Riso',t:'אורז'},{w:'Pollo',t:'עוף'},{w:'Torta',t:'עוגה'},{w:'Caffè',t:'קפה'},{w:'Tè',t:'תה'}],
+  },
+  ru:{
+    ברכות:[{w:'Привет',t:'שלום'},{w:'До свидания',t:'להתראות'},{w:'Спасибо',t:'תודה'},{w:'Пожалуйста',t:'בבקשה'},{w:'Извините',t:'סליחה'},{w:'Да',t:'כן'},{w:'Нет',t:'לא'},{w:'Доброе утро',t:'בוקר טוב'},{w:'Спокойной ночи',t:'לילה טוב'},{w:'Как дела?',t:'מה שלומך?'}],
+    מספרים:[{w:'Один',t:'אחד'},{w:'Два',t:'שניים'},{w:'Три',t:'שלוש'},{w:'Четыре',t:'ארבע'},{w:'Пять',t:'חמש'},{w:'Шесть',t:'שש'},{w:'Семь',t:'שבע'},{w:'Восемь',t:'שמונה'},{w:'Девять',t:'תשע'},{w:'Десять',t:'עשר'}],
+    צבעים:[{w:'Красный',t:'אדום'},{w:'Синий',t:'כחול'},{w:'Зелёный',t:'ירוק'},{w:'Жёлтый',t:'צהוב'},{w:'Чёрный',t:'שחור'},{w:'Белый',t:'לבן'},{w:'Оранжевый',t:'כתום'},{w:'Фиолетовый',t:'סגול'},{w:'Розовый',t:'ורוד'},{w:'Коричневый',t:'חום'}],
+    אוכל:[{w:'Вода',t:'מים'},{w:'Хлеб',t:'לחם'},{w:'Яблоко',t:'תפוח'},{w:'Молоко',t:'חלב'},{w:'Пицца',t:'פיצה'},{w:'Рис',t:'אורז'},{w:'Курица',t:'עוף'},{w:'Торт',t:'עוגה'},{w:'Кофе',t:'קפה'},{w:'Чай',t:'תה'}],
+  },
+  ja:{
+    ברכות:[{w:'こんにちは',t:'שלום'},{w:'さようなら',t:'להתראות'},{w:'ありがとう',t:'תודה'},{w:'おねがいします',t:'בבקשה'},{w:'すみません',t:'סליחה'},{w:'はい',t:'כן'},{w:'いいえ',t:'לא'},{w:'おはよう',t:'בוקר טוב'},{w:'おやすみ',t:'לילה טוב'},{w:'元気ですか？',t:'מה שלומך?'}],
+    מספרים:[{w:'いち (1)',t:'אחד'},{w:'に (2)',t:'שניים'},{w:'さん (3)',t:'שלוש'},{w:'し (4)',t:'ארבע'},{w:'ご (5)',t:'חמש'},{w:'ろく (6)',t:'שש'},{w:'しち (7)',t:'שבע'},{w:'はち (8)',t:'שמונה'},{w:'く (9)',t:'תשע'},{w:'じゅう (10)',t:'עשר'}],
+    צבעים:[{w:'あか (赤)',t:'אדום'},{w:'あお (青)',t:'כחול'},{w:'みどり (緑)',t:'ירוק'},{w:'きいろ (黄)',t:'צהוב'},{w:'くろ (黒)',t:'שחור'},{w:'しろ (白)',t:'לבן'},{w:'オレンジ',t:'כתום'},{w:'むらさき (紫)',t:'סגול'},{w:'ピンク',t:'ורוד'},{w:'ちゃいろ (茶)',t:'חום'}],
+    אוכל:[{w:'みず (水)',t:'מים'},{w:'パン',t:'לחם'},{w:'りんご',t:'תפוח'},{w:'ぎゅうにゅう',t:'חלב'},{w:'ピザ',t:'פיצה'},{w:'ごはん',t:'אורז'},{w:'とりにく',t:'עוף'},{w:'ケーキ',t:'עוגה'},{w:'コーヒー',t:'קפה'},{w:'おちゃ',t:'תה'}],
+  },
+};
+
+// STATE
+let curLang='en', flashArr=[], flashIdx=0, flashFlipped=false;
+let quizArr=[], quizIdx=0, quizScore=0, lastMode='flash';
+let wCat='ברכות';
+let ud=JSON.parse(localStorage.getItem('langApp3')||'{"words":0,"xp":0,"streak":0,"lastDay":"","prog":{}}');
+function saveUD(){ localStorage.setItem('langApp3',JSON.stringify(ud)); }
+
+// Build home
+function buildHome(){
+  const grid=document.getElementById('langGrid');
+  grid.innerHTML=Object.entries(LANGS).map(([k,l])=>{
+    const p=Math.min(ud.prog[k]||0,100);
+    return `<div class="lang-card" onclick="openLang('${k}')" style="border-color:${l.color}33;">
+      <div class="lc-glow" style="background:${l.color}11;"></div>
+      <div class="flag">${l.flag}</div>
+      <h3>${l.name}</h3>
+      <p>${l.sub}</p>
+      <div class="prog-bar"><div class="prog-fill" style="width:${p}%;background:${l.color};"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function updateStats(){
+  document.getElementById('sWords').textContent=ud.words;
+  document.getElementById('sStreak').textContent=ud.streak+'🔥';
+  document.getElementById('sXP').textContent=ud.xp+'⭐';
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='homeScreen'){ updateStats(); buildHome(); }
+}
+
+function openLang(lang){
+  curLang=lang;
+  const l=LANGS[lang];
+  document.getElementById('lFlag').textContent=l.flag;
+  document.getElementById('lName').textContent=l.name;
+  document.getElementById('lSub').textContent=l.sub;
+  document.getElementById('lXP').textContent=(ud.prog[lang]||0)+' XP';
+  showScreen('langScreen');
+}
+
+// SPEECH
+let curWord=null;
+function speakWord(type){
+  if(!curWord)return;
+  if(type==='foreign') speak(curWord.w, LANG_CODES[curLang]||'en-US');
+  else speak(curWord.t, 'he-IL');
+}
+function speakCurrent(){
+  if(!curWord)return;
+  speak(curWord.w, LANG_CODES[curLang]||'en-US');
+}
+
+// FLASHCARDS
+function startFlash(){
+  lastMode='flash';
+  const allW=Object.values(WORDS[curLang]||{}).flat();
+  flashArr=allW.sort(()=>Math.random()-0.5).slice(0,20);
+  flashIdx=0; flashFlipped=false;
+  document.getElementById('fLang').textContent='🃏 '+LANGS[curLang].name+' '+LANGS[curLang].flag;
+  showScreen('flashScreen');
+  showFlash();
+}
+
+function showFlash(){
+  if(flashIdx>=flashArr.length){endFlash();return;}
+  const c=flashArr[flashIdx];
+  curWord=c;
+  document.getElementById('fWord').textContent=c.w;
+  document.getElementById('fHeb').textContent=c.t;
+  document.getElementById('fHeb').classList.remove('show');
+  document.getElementById('fEx').textContent=c.e||'';
+  document.getElementById('fEx').classList.remove('show');
+  document.getElementById('fHint').textContent='לחץ לראות תרגום 👆';
+  document.getElementById('fCounter').textContent=(flashIdx+1)+'/'+flashArr.length;
+  document.getElementById('fProgress').style.width=((flashIdx+1)/flashArr.length*100)+'%';
+  flashFlipped=false;
+  // Auto speak foreign word
+  setTimeout(()=>speak(c.w, LANG_CODES[curLang]||'en-US'), 300);
+}
+
+function flipCard(){
+  flashFlipped=!flashFlipped;
+  document.getElementById('fHeb').classList.toggle('show',flashFlipped);
+  document.getElementById('fEx').classList.toggle('show',flashFlipped);
+  document.getElementById('fHint').textContent=flashFlipped?'':'לחץ לראות תרגום 👆';
+  if(flashFlipped) speak(flashArr[flashIdx].t,'he-IL');
+}
+
+function nextCard(knew){
+  if(knew){ ud.words++;ud.xp+=10;ud.prog[curLang]=(ud.prog[curLang]||0)+5;saveUD();showToast('✅ +10 XP!'); }
+  flashIdx++;showFlash();
+}
+
+function endFlash(){
+  document.getElementById('rEmoji').textContent='🎉';
+  document.getElementById('rTitle').textContent='סיימת כרטיסיות!';
+  document.getElementById('rScore').textContent=ud.xp+'⭐';
+  document.getElementById('rText').textContent='המשך ללמוד!';
+  showScreen('resultScreen'); updateStats();
+}
+
+// QUIZ
+function startQuiz(){
+  lastMode='quiz';
+  const allW=Object.values(WORDS[curLang]||{}).flat();
+  quizArr=allW.sort(()=>Math.random()-0.5).slice(0,10);
+  quizIdx=0;quizScore=0;
+  document.getElementById('qLang').textContent='❓ '+LANGS[curLang].name+' '+LANGS[curLang].flag;
+  showScreen('quizScreen');
+  showQuestion();
+}
+
+function showQuestion(){
+  if(quizIdx>=quizArr.length){endQuiz();return;}
+  const c=quizArr[quizIdx];
+  curWord=c;
+  document.getElementById('qCounter').textContent='שאלה '+(quizIdx+1)+'/'+quizArr.length;
+  document.getElementById('qProgress').style.width=((quizIdx+1)/quizArr.length*100)+'%';
+  document.getElementById('qWord').textContent=c.w;
+  const allW=Object.values(WORDS[curLang]||{}).flat();
+  const wrongs=allW.filter(w=>w.t!==c.t).sort(()=>Math.random()-0.5).slice(0,3).map(w=>w.t);
+  const opts=[c.t,...wrongs].sort(()=>Math.random()-0.5);
+  document.getElementById('qOpts').innerHTML=opts.map(o=>`<div class="quiz-opt" onclick="checkAns(this,'${o.replace(/'/g,"\\'")}','${c.t.replace(/'/g,"\\'")}')">${o}</div>`).join('');
+  setTimeout(()=>speak(c.w,LANG_CODES[curLang]||'en-US'),200);
+}
+
+function checkAns(el,chosen,correct){
+  document.querySelectorAll('.quiz-opt').forEach(o=>o.onclick=null);
+  if(chosen===correct){
+    el.classList.add('correct');quizScore++;ud.xp+=20;ud.words++;ud.prog[curLang]=(ud.prog[curLang]||0)+8;
+    saveUD();showToast('✅ נכון! +20 XP!');
+    speak(correct,'he-IL');
+  } else {
+    el.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt').forEach(o=>{if(o.textContent===correct)o.classList.add('correct');});
+    showToast('❌ '+correct);
+  }
+  setTimeout(()=>{quizIdx++;showQuestion();},1300);
+}
+
+function endQuiz(){
+  const pct=Math.round(quizScore/quizArr.length*100);
+  document.getElementById('rEmoji').textContent=pct>=80?'🏆':pct>=60?'⭐':'📚';
+  document.getElementById('rTitle').textContent=pct>=80?'מצוין! 🏆':pct>=60?'טוב מאוד!':'המשך לתרגל!';
+  document.getElementById('rScore').textContent=quizScore+'/'+quizArr.length;
+  document.getElementById('rText').textContent=pct+'% נכון | +'+quizScore*20+' XP';
+  showScreen('resultScreen');updateStats();
+}
+
+function retryMode(){ lastMode==='quiz'?startQuiz():startFlash(); }
+
+// WORDS
+function startWords(){
+  lastMode='words';
+  showScreen('wordsScreen');
+  document.getElementById('wTitle').textContent='📚 '+LANGS[curLang].name+' '+LANGS[curLang].flag;
+  const cats=Object.keys(WORDS[curLang]||{});
+  wCat=cats[0];
+  renderCats(cats);renderWords();
+}
+function renderCats(cats){
+  document.getElementById('wCats').innerHTML=cats.map(c=>`<div class="cat-btn ${c===wCat?'active':''}" onclick="selCat('${c}')">${c}</div>`).join('');
+}
+function selCat(c){ wCat=c; renderCats(Object.keys(WORDS[curLang]||{})); renderWords(); }
+function renderWords(){
+  const words=(WORDS[curLang]||{})[wCat]||[];
+  document.getElementById('wGrid').innerHTML=words.map(w=>`
+    <div class="word-card">
+      <span class="word-speak" onclick="speak('${w.w.replace(/'/g,"\\'")}','${LANG_CODES[curLang]}')">🔊</span>
+      <div class="word-foreign">${w.w}</div>
+      <div class="word-heb">${w.t}</div>
+      ${w.e?`<div class="word-example">${w.e}</div>`:''}
+    </div>`).join('');
+}
+
+// CHAT
+const CHAT={
+  en:{hello:{r:'Hello! 👋 Ready to practice English?',t:'שלום! מוכן לתרגל אנגלית?'},'how are you':{r:"I'm great! How about you?",t:'אני מצוין! ואתה?'},thanks:{r:"You're welcome! Keep learning! ⭐",t:'בבקשה! המשך ללמוד!'},bye:{r:'Goodbye! See you next time! 👋',t:'להתראות!'},colors:{r:'Red=אדום, Blue=כחול, Green=ירוק, Yellow=צהוב',t:''},numbers:{r:'One=1, Two=2, Three=3, Four=4, Five=5',t:''},food:{r:'Water=מים, Bread=לחם, Apple=תפוח, Milk=חלב',t:''}},
+  ar:{'مرحبا':{r:'مرحبا! 👋 هيا نتعلم!',t:'שלום! יאללה נלמד!'},شكرا:{r:'عفواً! ⭐',t:'בבקשה!'}},
+  es:{hola:{r:'¡Hola! 👋 ¿Listo para aprender?',t:'שלום! מוכן ללמוד?'},gracias:{r:'¡De nada! ⭐',t:'בבקשה!'}},
+  fr:{bonjour:{r:'Bonjour! 👋 Prêt à apprendre?',t:'שלום! מוכן ללמוד?'},merci:{r:'De rien! ⭐',t:'בבקשה!'}},
+  de:{hallo:{r:'Hallo! 👋 Bereit zu lernen?',t:'שלום! מוכן ללמוד?'},danke:{r:'Bitte! ⭐',t:'בבקשה!'}},
+};
+const CHAT_SUGS={en:['Hello','How are you?','Colors','Numbers','Food','Bye'],ar:['مرحبا','شكرا'],es:['Hola','Gracias','Colores'],fr:['Bonjour','Merci','Au revoir'],de:['Hallo','Danke'],it:['Ciao','Grazie'],ru:['Привет','Спасибо'],ja:['こんにちは','ありがとう']};
+
+function startChat(){
+  showScreen('chatScreen');
+  document.getElementById('chatTitle').textContent='💬 שיחה - '+LANGS[curLang].name+' '+LANGS[curLang].flag;
+  document.getElementById('chatMsgs').innerHTML='';
+  const sugs=CHAT_SUGS[curLang]||['Hello'];
+  document.getElementById('chatSugs').innerHTML=sugs.map(s=>`<div class="sug" onclick="chatSug('${s}')">${s}</div>`).join('');
+  addBot('שלום! 👋 כתוב מילה ב'+LANGS[curLang].name+' ואתרגל איתך!','');
+}
+
+function addBot(text,trans){
+  const d=document.createElement('div');d.className='chat-msg bot';
+  d.innerHTML=text+(trans?`<div class="chat-trans">${trans}</div>`:'');
+  document.getElementById('chatMsgs').appendChild(d);d.scrollIntoView();
+}
+function addUser(text){
+  const d=document.createElement('div');d.className='chat-msg user';d.textContent=text;
+  document.getElementById('chatMsgs').appendChild(d);d.scrollIntoView();
+}
+
+function chatSug(t){ document.getElementById('chatIn').value=t; sendChat(); }
+
+function sendChat(){
+  const inp=document.getElementById('chatIn');
+  const text=inp.value.trim();if(!text)return;
+  addUser(text);inp.value='';
+  speak(text,LANG_CODES[curLang]||'en-US');
+  const key=text.toLowerCase().replace(/[¿¡]/g,'');
+  const resp=(CHAT[curLang]||{})[key];
+  setTimeout(()=>{
+    if(resp){ addBot(resp.r,resp.t); if(resp.r) speak(resp.r,LANG_CODES[curLang]||'en-US'); }
+    else {
+      const allW=Object.values(WORDS[curLang]||{}).flat();
+      const found=allW.find(w=>w.w.toLowerCase()===key||w.t===text);
+      if(found){ addBot(found.w+' = '+found.t+(found.e?' | "'+found.e+'"':''),''); speak(found.w,LANG_CODES[curLang]); }
+      else addBot('לא הכרתי 😅 נסה מילה אחרת!','');
+    }
+  },400);
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+// Daily streak
+const today=new Date().toDateString();
+if(ud.lastDay!==today){
+  ud.streak=ud.lastDay===new Date(Date.now()-86400000).toDateString()?ud.streak+1:1;
+  ud.lastDay=today;saveUD();
+}
+buildHome();updateStats();
+</script>
+</body>
+</html>
